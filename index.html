@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocietyCycle - Cycle Rental System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #1abc9c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --card-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e7eb 100%);
+            color: #333;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+        
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 30px rgba(0,0,0,0.1);
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Header Styles */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--dark) 100%);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .app-header h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .header-icons {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            gap: 15px;
+        }
+        
+        /* Tab Navigation */
+        .tab-nav {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 15px 10px;
+            text-align: center;
+            font-weight: 500;
+            color: var(--dark);
+            background: white;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        
+        .tab-btn.active {
+            color: var(--secondary);
+            border-bottom: 3px solid var(--secondary);
+            background: #f8f9fa;
+        }
+        
+        /* Main Content */
+        .content-section {
+            padding: 20px 15px;
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Card Styles */
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:active {
+            transform: scale(0.98);
+        }
+        
+        .card-img {
+            height: 180px;
+            background: linear-gradient(45deg, #3498db, #1abc9c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 4rem;
+        }
+        
+        .card-body {
+            padding: 15px;
+        }
+        
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+        
+        .card-details {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+        }
+        
+        .card-detail {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .detail-label {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+        }
+        
+        .detail-value {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--dark);
+        }
+        
+        .price-tag {
+            background: var(--accent);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 1.2rem;
+            display: inline-block;
+            margin: 10px 0;
+        }
+        
+        .payment-options {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .payment-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .payment-btn.cash {
+            background: #f1f2f6;
+            color: var(--dark);
+            border: 1px solid #ddd;
+        }
+        
+        .payment-btn.online {
+            background: #3498db;
+            color: white;
+        }
+        
+        .payment-btn.gpay {
+            background: #4285f4;
+            color: white;
+        }
+        
+        .payment-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: #f8f9fa;
+            transition: border 0.3s ease;
+        }
+        
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            background: white;
+        }
+        
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--secondary);
+            background: #e3f2fd;
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 5px rgba(52, 152, 219, 0.3);
+        }
+        
+        /* Payment Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .modal {
+            background: white;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            overflow: hidden;
+            animation: modalIn 0.4s ease;
+        }
+        
+        @keyframes modalIn {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .modal-close {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .modal-body {
+            padding: 25px;
+        }
+        
+        .payment-method {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .method-card {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .method-card.active {
+            border-color: var(--secondary);
+            background: #e3f2fd;
+        }
+        
+        .method-card:active {
+            transform: scale(0.98);
+        }
+        
+        .method-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+            width: 40px;
+            text-align: center;
+        }
+        
+        .gpay-icon {
+            color: #4285f4;
+        }
+        
+        .online-icon {
+            color: #3498db;
+        }
+        
+        .cash-icon {
+            color: #7f8c8d;
+        }
+        
+        /* Footer Navigation */
+        .app-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .footer-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: none;
+            border: none;
+            color: #7f8c8d;
+            font-size: 0.8rem;
+            padding: 8px 15px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-btn.active {
+            color: var(--secondary);
+        }
+        
+        .footer-btn i {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+        }
+        
+        /* Deployment Instructions */
+        .deploy-instructions {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid var(--accent);
+        }
+        
+        .deploy-instructions h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .deploy-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .step {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        
+        .step-number {
+            background: var(--accent);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 480px) {
+            .card-img {
+                height: 160px;
+            }
+            
+            .payment-options {
+                flex-direction: column;
+            }
+            
+            .app-header h1 {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- App Header -->
+        <header class="app-header">
+            <h1><i class="fas fa-bicycle"></i> SocietyCycle</h1>
+            <div class="header-icons">
+                <i class="fas fa-bell"></i>
+                <i class="fas fa-user-circle"></i>
+            </div>
+        </header>
+        
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="available">Available</button>
+            <button class="tab-btn" data-tab="my-cycles">My Cycles</button>
+            <button class="tab-btn" data-tab="add-cycle">Add Cycle</button>
+        </div>
+        
+        <!-- Available Cycles Section -->
+        <section id="available" class="content-section active">
+            <h2 style="margin-bottom: 20px; color: var(--primary);">Available Cycles</h2>
+            
+            <div class="card">
+                <div class="card-img">
+                    <i class="fas fa-bicycle"></i>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">Mountain Bike Pro</h3>
+                    <p>Excellent condition, recently serviced. Perfect for hilly areas.</p>
+                    
+                    <div class="card-details">
+                        <div class="card-detail">
+                            <span class="detail-label">Owner</span>
+                            <span class="detail-value">Flat 101</span>
+                        </div>
+                        <div class="card-detail">
+                            <span class="detail-label">Gears</span>
+                            <span class="detail-value">21</span>
+                        </div>
+                        <div class="card-detail">
+                            <span class="detail-label">Rating</span>
+                            <span class="detail-value">4.8</span>
+                        </div>
+                    </div>
+                    
+                    <div class="price-tag">₹150/day</div>
+                    
+                    <div class="payment-options">
+                        <button class="payment-btn cash">
+                            <i class="fas fa-money-bill-wave"></i> Cash
+                        </button>
+                        <button class="payment-btn online">
+                            <i class="fas fa-credit-card"></i> Online
+                        </button>
+                        <button class="payment-btn gpay" onclick="showPaymentModal('gpay')">
+                            <i class="fab fa-google-pay"></i> GPay
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-img" style="background: linear-gradient(45deg, #e74c3c, #f39c12);">
+                    <i class="fas fa-bicycle"></i>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">City Cruiser</h3>
+                    <p>Comfortable seat, basket included. Great for grocery trips.</p>
+                    
+                    <div class="card-details">
+                        <div class="card-detail">
+                            <span class="detail-label">Owner</span>
+                            <span class="detail-value">Flat 205</span>
+                        </div>
+                        <div class="card-detail">
+                            <span class="detail-label">Type</span>
+                            <span class="detail-value">Commuter</span>
+                        </div>
+                        <div class="card-detail">
+                            <span class="detail-label">Rating</span>
+                            <span class="detail-value">4.5</span>
+                        </div>
+                    </div>
+                    
+                    <div class="price-tag">₹100/day</div>
+                    
+                    <div class="payment-options">
+                        <button class="payment-btn cash">
+                            <i class="fas fa-money-bill-wave"></i> Cash
+                        </button>
+                        <button class="payment-btn online" onclick="showPaymentModal('online')">
+                            <i class="fas fa-credit-card"></i> Online
+                        </button>
+                        <button class="payment-btn gpay" onclick="showPaymentModal('gpay')">
+                            <i class="fab fa-google-pay"></i> GPay
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- My Cycles Section -->
+        <section id="my-cycles" class="content-section">
+            <h2 style="margin-bottom: 20px; color: var(--primary);">My Cycles</h2>
+            
+            <div class="card">
+                <div class="card-img" style="background: linear-gradient(45deg, #9b59b6, #3498db);">
+                    <i class="fas fa-bicycle"></i>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">Road Runner 5000</h3>
+                    <p>Lightweight frame, excellent for speed. Includes helmet.</p>
+                    
+                    <div class="card-details">
+                        <div class="card-detail">
+                            <span class="detail-label">Status</span>
+                            <span class="detail-value" style="color: var(--success);">Available</span>
+                        </div>
+                        <div class="card-detail">
+                            <span class="detail-label">Earnings</span>
+                            <span class="detail-value">₹2,450</span>
+                        </div>
+                        <div class="card-detail">
+                            <span class="detail-label">Rentals</span>
+                            <span class="detail-value">14</span>
+                        </div>
+                    </div>
+                    
+                    <div class="price-tag">₹180/day</div>
+                    
+                    <button class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Edit Details
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-img" style="background: linear-gradient(45deg, #1abc9c, #2ecc71);">
+                    <i class="fas fa-bicycle"></i>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">Kids Bicycle</h3>
+                    <p>Training wheels included. Perfect for 5-8 year olds.</p>
+                    
+                    <div class="card-details">
+                        <div class="card-detail">
+                            <span class="detail-label">Status</span>
+                            <span class="detail-value" style="color: var(--danger);">Rented</span>
+                        </div>
+                        <div class="card-detail">
+                            <span class="detail-label">Earnings</span>
+                            <span class="detail-value">₹850</span>
+                        </div>
+                        <div class="card-detail">
+                            <span class="detail-label">Rentals</span>
+                            <span class="detail-value">7</span>
+                        </div>
+                    </div>
+                    
+                    <div class="price-tag">₹80/day</div>
+                    
+                    <button class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Edit Details
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Add Cycle Section -->
+        <section id="add-cycle" class="content-section">
+            <h2 style="margin-bottom: 20px; color: var(--primary);">Add Your Cycle</h2>
+            
+            <form id="cycle-form">
+                <div class="form-group">
+                    <label class="form-label">Cycle Name</label>
+                    <input type="text" class="form-input" placeholder="e.g., Mountain Bike Pro" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Cycle Type</label>
+                    <select class="form-select">
+                        <option>Mountain Bike</option>
+                        <option>Road Bike</option>
+                        <option>Hybrid Bike</option>
+                        <option>City Bike</option>
+                        <option>Kids Bike</option>
+                        <option>Electric Bike</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-textarea" placeholder="Describe your cycle, any special features, condition, etc."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Upload Photo</label>
+                    <div class="upload-area" onclick="document.getElementById('file-input').click()">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <p>Click to upload a photo</p>
+                        <small>Max file size: 5MB</small>
+                        <input type="file" id="file-input" accept="image/*" style="display: none;">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Rental Price (per day)</label>
+                    <input type="number" class="form-input" placeholder="e.g., 150" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Payment Methods</label>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <div style="flex: 1; text-align: center; background: #f1f2f6; padding: 10px; border-radius: 8px;">
+                            <i class="fas fa-money-bill-wave" style="font-size: 1.5rem;"></i>
+                            <p>Cash</p>
+                        </div>
+                        <div style="flex: 1; text-align: center; background: #e3f2fd; padding: 10px; border-radius: 8px;">
+                            <i class="fas fa-credit-card" style="font-size: 1.5rem;"></i>
+                            <p>Online</p>
+                        </div>
+                        <div style="flex: 1; text-align: center; background: #e8f0fe; padding: 10px; border-radius: 8px;">
+                            <i class="fab fa-google-pay" style="font-size: 1.5rem;"></i>
+                            <p>GPay</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-plus-circle"></i> Add Cycle for Rent
+                </button>
+            </form>
+        </section>
+        
+        <!-- Deployment Instructions -->
+        <section class="deploy-instructions">
+            <h3>How to Host This App on GitHub Pages</h3>
+            <div class="deploy-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div>
+                        <p>Create a new GitHub repository named "society-cycle-rental"</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div>
+                        <p>Copy this entire HTML file and save it as <code>index.html</code></p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div>
+                        <p>Upload the file to your GitHub repository</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div>
+                        <p>Go to Repository Settings → Pages</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">5</div>
+                    <div>
+                        <p>Set source to "main" branch and root folder</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">6</div>
+                    <div>
+                        <p>Your app will be live at: <code>https://yourusername.github.io/society-cycle-rental</code></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Footer Navigation -->
+        <div class="app-footer">
+            <button class="footer-btn active">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </button>
+            <button class="footer-btn">
+                <i class="fas fa-search"></i>
+                <span>Browse</span>
+            </button>
+            <button class="footer-btn">
+                <i class="fas fa-plus-circle"></i>
+                <span>Add</span>
+            </button>
+            <button class="footer-btn">
+                <i class="fas fa-history"></i>
+                <span>History</span>
+            </button>
+            <button class="footer-btn">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Payment Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Complete Payment</h3>
+                <button class="modal-close" onclick="closePaymentModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="text-align: center; margin-bottom: 20px;">You're renting <strong>Mountain Bike Pro</strong> for 1 day</p>
+                
+                <div style="background: #f8f9fa; border-radius: 10px; padding: 15px; margin: 20px 0;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span>Rental Fee:</span>
+                        <span>₹150</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span>Service Fee:</span>
+                        <span>₹15</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 1.2rem;">
+                        <span>Total:</span>
+                        <span>₹165</span>
+                    </div>
+                </div>
+                
+                <h4 style="margin: 20px 0 10px;">Payment Method</h4>
+                <div class="payment-method">
+                    <div class="method-card" id="gpayMethod" onclick="selectPaymentMethod('gpay')">
+                        <div class="method-icon">
+                            <i class="fab fa-google-pay gpay-icon"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: bold;">Google Pay</div>
+                            <div style="font-size: 0.9rem; color: #7f8c8d;">Fast and secure payment</div>
+                        </div>
+                    </div>
+                    
+                    <div class="method-card" id="onlineMethod" onclick="selectPaymentMethod('online')">
+                        <div class="method-icon">
+                            <i class="fas fa-credit-card online-icon"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: bold;">Credit/Debit Card</div>
+                            <div style="font-size: 0.9rem; color: #7f8c8d;">Pay with card</div>
+                        </div>
+                    </div>
+                    
+                    <div class="method-card" id="cashMethod" onclick="selectPaymentMethod('cash')">
+                        <div class="method-icon">
+                            <i class="fas fa-money-bill-wave cash-icon"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: bold;">Cash Payment</div>
+                            <div style="font-size: 0.9rem; color: #7f8c8d;">Pay when you collect</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" style="margin-top: 15px;" onclick="processPayment()">
+                    Confirm Payment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching functionality
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const contentSections = document.querySelectorAll('.content-section');
+        
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all buttons and sections
+                tabBtns.forEach(b => b.classList.remove('active'));
+                contentSections.forEach(section => section.classList.remove('active'));
+                
+                // Add active class to clicked button
+                btn.classList.add('active');
+                
+                // Show corresponding section
+                const tabId = btn.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // Footer navigation
+        const footerBtns = document.querySelectorAll('.footer-btn');
+        footerBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                footerBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+        
+        // Payment Modal Functions
+        function showPaymentModal(method) {
+            const modal = document.getElementById('paymentModal');
+            modal.style.display = 'flex';
+            selectPaymentMethod(method);
+        }
+        
+        function closePaymentModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+        }
+        
+        function selectPaymentMethod(method) {
+            // Remove active class from all methods
+            document.querySelectorAll('.method-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            // Add active class to selected method
+            document.getElementById(`${method}Method`).classList.add('active');
+        }
+        
+        function processPayment() {
+            alert('Payment successful! Your cycle rental is confirmed.');
+            closePaymentModal();
+        }
+        
+        // Form submission
+        document.getElementById('cycle-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Your cycle has been added successfully! It will now appear in the available listings.');
+            // Reset the form
+            this.reset();
+            // Switch to the My Cycles tab
+            document.querySelector('[data-tab="my-cycles"]').click();
+        });
+        
+        // File upload interaction
+        document.getElementById('file-input').addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const fileName = this.files[0].name;
+                document.querySelector('.upload-area p').textContent = fileName;
+                document.querySelector('.upload-area').style.borderColor = '#27ae60';
+                document.querySelector('.upload-area').style.background = '#e8f5e9';
+            }
+        });
+    </script>
+</body>
+</html>
